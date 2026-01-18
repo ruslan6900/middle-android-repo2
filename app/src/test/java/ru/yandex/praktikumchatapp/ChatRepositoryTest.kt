@@ -1,6 +1,8 @@
 package ru.yandex.praktikumchatapp
 
 import app.cash.turbine.test
+import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
@@ -39,7 +41,17 @@ class ChatRepositoryTest {
 
     @Test
     fun `getReplyMessage should return a non-empty string`() = runTest {
-        // TODO Задание 2: напишите юнит-тест
+        val testMessage = "Тестовый ответ"
+
+        `when`(chatApi.getReply())
+            .thenReturn(flow { emit(testMessage) })
+
+        chatRepository.getReplyMessage().test {
+            val result = awaitItem()
+            assertTrue(result.isNotBlank())
+            assertEquals(testMessage, result)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test

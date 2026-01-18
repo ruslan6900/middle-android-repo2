@@ -1,3 +1,5 @@
+import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,15 +33,40 @@ class ChatViewModelTest {
 
     @Test
     fun `send message should update state with MyMessage`() = runTest {
-        val message = Message.MyMessage("TestMessage")
+        val testMessage = "Тестовый ответ"
 
-        // TODO Задание 5: допишите юнит-тест
+        viewModel = ChatViewModel(isWithReplies = false)
+        viewModel.setMessageText(testMessage)
+        viewModel.sendMyMessage()
+
+        val state = viewModel.state.value
+
+        assertEquals(1, state.messages.size)
+
+        val message = state.messages.first()
+
+        assertTrue(message is Message.MyMessage)
+        assertEquals(testMessage, (message as Message.MyMessage).text)
     }
+
 
     @Test
     fun testReceiveMessage_concurrentMessages() = runTest {
-        val messagesToSend = (1..100).map { Message.MyMessage("Message $it") }
+        val messagesToSend = (1..100).map { "Message $it" }
+        viewModel = ChatViewModel(isWithReplies = false)
 
-        // TODO Задание 6: допишите юнит-тест
+        messagesToSend.forEach { text ->
+            viewModel.setMessageText(text)
+            viewModel.sendMyMessage()
+        }
+
+        val state = viewModel.state.value
+
+        assertEquals(100, state.messages.size)
+
+        state.messages.forEachIndexed { index, message ->
+            assertTrue(message is Message.MyMessage)
+            assertEquals("Message ${index + 1}", (message as Message.MyMessage).text)
+        }
     }
 }
